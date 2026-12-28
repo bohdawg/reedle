@@ -78,7 +78,50 @@ reedle/
 
 ## Development
 
-Development instructions will be added as the project structure and infrastructure are established.
+### Local Infrastructure (Docker Compose)
+
+1. Copy the environment template and adjust values if needed (`.env` is gitignored):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   On Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Start PostgreSQL in the background:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Check container status and health:
+
+   ```bash
+   docker compose ps
+   docker compose logs -f db
+   ```
+
+4. Stop services (keeps database data in the `reedle_pgdata` volume):
+
+   ```bash
+   docker compose down
+   ```
+
+   To stop **and wipe** the local database volume:
+
+   ```bash
+   docker compose down -v
+   ```
+
+### Local Connection Details
+
+When running the Spring Boot backend locally (e.g., from IntelliJ or Maven), connect to PostgreSQL on `localhost:<POSTGRES_PORT>` (default `5432`). Inside Docker Compose, other containers reach it using the service hostname `db:5432`.
+
+> **Environment variables:** Never commit `.env` files containing real credentials. Document any new variables in `.env.example`.
 
 ## Project Status
 

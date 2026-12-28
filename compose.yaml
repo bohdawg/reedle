@@ -1,0 +1,35 @@
+# Docker Compose configuration for local Reedle development.
+# Run `docker compose up -d` from the repository root after creating `.env` from `.env.example`.
+
+services:
+  db:
+    image: postgres:17-alpine
+
+    container_name: reedle-db
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+
+    # Port mapping format: "<host_port>:<container_port>".
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+    # Persistent storage: links the named Docker volume below to PostgreSQL's data directory.
+    volumes:
+      - reedle_pgdata:/var/lib/postgresql/data
+
+    # Tells Docker how to check whether PostgreSQL is actually ready to accept queries
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s        # Run the check every 5 seconds
+      timeout: 5s         # Fail the check if it takes longer than 5 seconds
+      retries: 5          # Mark container unhealthy after 5 consecutive failures
+      start_period: 10s   # Give Postgres 10 seconds to initialize before counting failures
+
+# Declare named volumes managed by Docker.
+volumes:
+  reedle_pgdata:
